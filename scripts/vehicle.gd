@@ -54,6 +54,12 @@ const MUD_DRAG := 2.6
 const WATER_GRIP := 0.75
 const WATER_DRAG := 0.6
 
+## Oil: the cow goes on the way it was going and spins, about once round, whatever its driver does.
+const OIL_PACE := 4.0 # slower than this it only slithers
+const OIL_GRIP := 0.12
+const OIL_SECONDS := 1.15
+const OIL_SPIN := 10.5 # radians a second at first
+
 const RAIN_GRIP := 0.72
 const SNOW_GRIP := 0.45
 const COW_SCALE := 1.2
@@ -148,7 +154,12 @@ var colliding: bool
 ## 1 with the wheels pressed on the road, 0 once they have left it.
 var wheel_load: float = 1.0
 var on_grass: bool = false
-## Mud or water under the wheels, one of the kinds in RoadPatches.
+## Seconds of spinning left after driving over oil, and which way round.
+var oil_time := 0.0
+var _oil_turn := 1.0
+var _oil_pace := 0.0
+var oil_spins := 0
+## Mud, oil or water under the wheels, one of the kinds in RoadPatches.
 var wading: int = RoadPatches.NOTHING
 var _patches: RoadPatches
 var _spray: CPUParticles3D
@@ -320,6 +331,7 @@ func rescue(spot: Vector3, facing: Vector3) -> void:
 	angular_speed = 0.0
 	tumble = Vector3.ZERO
 	_shaken = 0.0
+	oil_time = 0.0
 	on_grass = false
 	vehicle_model.global_basis = Basis.looking_at(-facing.normalized())
 	vehicle_model.position = sphere.position - Vector3(0, 0.65, 0)
@@ -507,10 +519,16 @@ func _wade() -> void:
 	wading = _patches.at(sphere.global_position) if colliding else RoadPatches.NOTHING
 	var pace := sphere.linear_velocity.length()
 	_spray.emitting = wading != RoadPatches.NOTHING and pace > 2.0
+	if wading == RoadPatches.OIL and oil_time <= 0.0 and pace > OIL_PACE and driving_enabled and not _race_finished:
+		# It goes round the way it was already turning, or away from the driver's steering.
+		_oil_turn = signf(angular_speed) if absf(angular_speed) > 0.3 else (-signf(input.x) if absf(input.x) > 0.1 else 1.0)
+		oil_time = OIL_SECONDS
+		_oil_pace = pace
+		oil_spins += 1
 	if wading == RoadPatches.NOTHING or wading == before:
 		return
-	var muddy := wading == RoadPatches.MUD
-	_spray.color = Color(0.2, 0.11, 0.05) if muddy else Color(0.82, 0.93, 1.0)
+	var muddy := wading != RoadPatches.WATER
+	_spray.color = Color(0.03, 0.03, 0.04) if wading == RoadPatches.OIL else Color(0.2, 0.11, 0.05) if muddy else Color(0.82, 0.93, 1.0)
 	if pace > 3.0 and not _engine_sound_suppressed:
 		_splash_sound.pitch_scale = 0.55 if muddy else 1.0
 		_splash_sound.volume_db = remap(clampf(pace, 3.0, 14.0), 3.0, 14.0, -14.0, -4.0)
@@ -553,7 +571,7 @@ func _read_controls() -> void:
 		input = Vector3(0, 0, 0.3)
 	else:
 		var controls := get_control_input()
-		input = Vector3(controls.x, 0, controls.y)
+		input = Vector3(controls.x, 0, controls.y) if oil_time <= 0.0 else Vector3.ZERO
 
 func _hold_still() -> void:
 	angular_speed = 0.0
@@ -572,8 +590,10 @@ func _drive(delta: float) -> void:
 	ground_speed = velocity.dot(forward)
 	side_slip = velocity.dot(side)
 	var grip := Handling.grip * weather_grip * wheel_load * (1.0 - _shaken) * (GRASS_GRIP if on_grass else 1.0)
-	if wading != RoadPatches.NOTHING:
+	if wading == RoadPatches.MUD or wading == RoadPatches.WATER:
 		grip *= MUD_GRIP if wading == RoadPatches.MUD else WATER_GRIP
+	if oil_time > 0.0:
+		grip *= OIL_GRIP
 	sphere.gravity_scale = Handling.gravity
 	_last_velocity = velocity
 
@@ -599,7 +619,7 @@ func _drive(delta: float) -> void:
 		velocity -= velocity.normalized() * minf(ENGINE_BRAKING * lift * wheel_load, velocity.length() / delta * 0.5) * delta
 		velocity += along * push * delta
 		velocity -= forward * ground_speed * (GRASS_DRAG if on_grass else ROLLING_DRAG) * delta
-		if wading != RoadPatches.NOTHING:
+		if wading == RoadPatches.MUD or wading == RoadPatches.WATER:
 			velocity -= velocity * (MUD_DRAG if wading == RoadPatches.MUD else WATER_DRAG) * delta
 		velocity -= side * clampf(side_slip * TYRE_STIFFNESS, -hold, hold) * delta
 
@@ -647,10 +667,17 @@ func _drive(delta: float) -> void:
 		else:
 			angular_speed *= exp(-0.9 * delta)
 
+	if oil_time > 0.0:
+		angular_speed = _oil_turn * OIL_SPIN * oil_time / OIL_SECONDS
+		oil_time -= delta
+
 	if caravan != null:
 		var tug := caravan.pull(velocity, angular_speed, sphere.global_position, forward, up, grip, delta)
 		velocity += tug["velocity"]
 		angular_speed = clampf(angular_speed + float(tug["twist"]), -9.0, 9.0)
+	if oil_time > 0.0:
+		# A caravan flung round by the spin must not throw its cow down the road.
+		velocity = velocity.limit_length(_oil_pace)
 	sphere.linear_velocity = velocity
 
 func _engine_push() -> float:

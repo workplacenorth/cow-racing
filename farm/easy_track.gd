@@ -23,42 +23,37 @@ const LAYOUTS := {
 			Vector2(17.8, 5.6), Vector2(13.6, 2.6), Vector2(17.8, 0.6),
 		],
 		"humps": [Vector2i(-1, -4), Vector2i(1, -2)],
+		"oil": [Vector2(4, 1.9), Vector2(15, -1.9)],
 	},
-	# More than three times as long, with three level crossings, a ford and mud.
+	# About twice as long, with three level crossings, a ford, mud and oil. No track should be longer:
+	# the first version had 92 tiles and was too long.
 	"milkyway": {
 		"size": 1.4,
 		"big": true, # the ground, the overview and the scenery follow the road, however far it goes
 		"road": [
 			Vector2i(1, 0), Vector2i(1, 1), Vector2i(1, 2), Vector2i(1, 3), Vector2i(1, 4), Vector2i(0, 4),
-			Vector2i(-1, 4), Vector2i(-2, 4), Vector2i(-3, 4), Vector2i(-3, 3), Vector2i(-3, 2), Vector2i(-2, 2),
-			Vector2i(-1, 2), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2),
-			Vector2i(4, 3), Vector2i(4, 4), Vector2i(5, 4), Vector2i(6, 4), Vector2i(6, 3), Vector2i(6, 2),
-			Vector2i(6, 1), Vector2i(6, 0), Vector2i(5, 0), Vector2i(4, 0), Vector2i(3, 0), Vector2i(3, -1),
-			Vector2i(3, -2), Vector2i(4, -2), Vector2i(5, -2), Vector2i(6, -2), Vector2i(7, -2), Vector2i(7, -3),
-			Vector2i(7, -4), Vector2i(6, -4), Vector2i(5, -4), Vector2i(5, -3), Vector2i(5, -2), Vector2i(5, -1),
-			Vector2i(6, -1), Vector2i(7, -1), Vector2i(8, -1), Vector2i(8, -2), Vector2i(8, -3), Vector2i(8, -4),
-			Vector2i(8, -5), Vector2i(8, -6), Vector2i(7, -6), Vector2i(6, -6), Vector2i(5, -6), Vector2i(4, -6),
-			Vector2i(3, -6), Vector2i(2, -6), Vector2i(1, -6), Vector2i(0, -6), Vector2i(-1, -6), Vector2i(-2, -6),
-			Vector2i(-3, -6), Vector2i(-4, -6), Vector2i(-4, -5), Vector2i(-4, -4), Vector2i(-4, -3), Vector2i(-4, -2),
-			Vector2i(-3, -2), Vector2i(-2, -2), Vector2i(-2, -3), Vector2i(-2, -4), Vector2i(-3, -4), Vector2i(-4, -4),
-			Vector2i(-5, -4), Vector2i(-6, -4), Vector2i(-6, -3), Vector2i(-6, -2), Vector2i(-6, -1), Vector2i(-6, 0),
-			Vector2i(-5, 0), Vector2i(-4, 0), Vector2i(-3, 0), Vector2i(-2, 0), Vector2i(-1, 0), Vector2i(-1, -1),
-			Vector2i(-1, -2), Vector2i(-1, -3), Vector2i(-1, -4), Vector2i(0, -4), Vector2i(1, -4), Vector2i(1, -3),
-			Vector2i(1, -2), Vector2i(1, -1),
+			Vector2i(-1, 4), Vector2i(-2, 4), Vector2i(-2, 3), Vector2i(-2, 2), Vector2i(-1, 2), Vector2i(0, 2),
+			Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2), Vector2i(5, 1),
+			Vector2i(5, 0), Vector2i(5, -1), Vector2i(5, -2), Vector2i(5, -3), Vector2i(5, -4), Vector2i(6, -4),
+			Vector2i(7, -4), Vector2i(7, -3), Vector2i(7, -2), Vector2i(6, -2), Vector2i(5, -2), Vector2i(4, -2),
+			Vector2i(3, -2), Vector2i(3, -3), Vector2i(3, -4), Vector2i(3, -5), Vector2i(3, -6), Vector2i(2, -6),
+			Vector2i(1, -6), Vector2i(0, -6), Vector2i(-1, -6), Vector2i(-2, -6), Vector2i(-3, -6), Vector2i(-3, -5),
+			Vector2i(-3, -4), Vector2i(-3, -3), Vector2i(-3, -2), Vector2i(-4, -2), Vector2i(-5, -2), Vector2i(-6, -2),
+			Vector2i(-6, -3), Vector2i(-6, -4), Vector2i(-5, -4), Vector2i(-4, -4), Vector2i(-3, -4), Vector2i(-2, -4),
+			Vector2i(-1, -4), Vector2i(0, -4), Vector2i(1, -4), Vector2i(1, -3), Vector2i(1, -2), Vector2i(1, -1),
 		],
 		"grid": [
 			Vector2(13.6, 12.6), Vector2(17.8, 10.6), Vector2(13.6, 7.6),
 			Vector2(17.8, 5.6), Vector2(13.6, 2.6), Vector2(17.8, 0.6),
 		],
-		"humps": [Vector2i(8, -4), Vector2i(0, -6)],
-		# Mud: which road tile, counted from 0, and how many metres off the middle. Straights only,
-		# and never so near the middle that there is no clean way round.
-		"mud": [
-			Vector2(6, 2.0), Vector2(12, -2.0), Vector2(23, 2.0), Vector2(35, -2.0), Vector2(43, 2.0),
-			Vector2(59, -2.0), Vector2(75, 2.0), Vector2(76, -2.0), Vector2(80, 2.0), Vector2(85, -2.0),
-		],
+		# A hump needs a straight tile after it, so that nothing is hidden behind the jump.
+		"humps": [Vector2i(3, -3), Vector2i(-1, -4)],
+		# Mud and oil: which road tile, counted from 0, and how many metres off the middle. Straights
+		# only, and never so near the middle that there is no clean way round.
+		"mud": [Vector2(10, 2.0), Vector2(18, -2.0), Vector2(25, 2.0), Vector2(29, -2.0), Vector2(38, 2.0), Vector2(50, -2.0)],
+		"oil": [Vector2(5, -1.9), Vector2(14, 1.9), Vector2(33, -1.9), Vector2(46, 1.9), Vector2(57, 1.9)],
 		# A stream crosses the road at this tile and runs into a pond this many metres further on.
-		"fords": [{"at": 54, "flows": 1.0, "upstream": 240.0, "pond": 21.0, "pond_size": 8.0}],
+		"fords": [{"at": 35, "flows": 1.0, "upstream": 240.0, "pond": 17.0, "pond_size": 5.0}],
 	},
 }
 const SCALED := ["Plane", "GridMap", "START_GRID", "CITY"]

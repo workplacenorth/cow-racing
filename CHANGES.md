@@ -2,6 +2,31 @@
 
 Every edit to the game, newest first.
 
+## Version 20, 29 December 2026
+
+Oil
+
+- Oil patches: two on Daisy Field and five on Milky Way. They are black with a rainbow edge, and always leave room to drive past.
+- Driving over one at speed spins your cow about once round, sliding on the way it was going. Steering and power do nothing for just over a second.
+- Any cow can be spun, so you can knock another cow into one. The computer cows steer round them.
+- Practice has no oil, so that it does not upset a test.
+
+Wrong way
+
+- A red WRONG WAY sign comes up when your cow has faced backwards for half a second. Its arrow points along the road as you see it on the screen.
+
+Crossings
+
+- White arrows on the road before every level crossing show which way to go, with one more on the far side.
+
+Milky Way
+
+- About a third shorter: 60 pieces of road instead of 92. A computer cow's lap takes about 47 seconds instead of 75. No track should be longer than this.
+- It still has three level crossings, the ford, two humps and mud. There are six mud patches instead of ten.
+- Every hump on Daisy Field and Milky Way has straight road after it, so nothing is hidden behind a jump.
+
+The cows, the caravans and the handling are unchanged. The three older tracks have no oil or arrows.
+
 ## Version 19, 29 December 2026
 
 - If the game cannot start, the start page now says why in plain words: the game files did not arrive, there are no 3D graphics, or it stopped while loading. A short line of details shows how far it got.

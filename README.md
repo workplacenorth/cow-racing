@@ -57,8 +57,9 @@ of the steering and the nose swings back straight. Cows only moo after a very ha
 
 Daisy Field is the one being tuned first: `farm/easy_track.gd` holds its layout, its size (which sets
 how wide the road is) and where its humps are. A tile named twice in the road is a level crossing.
-Milky Way is the big one, in the same file, which also says where its mud and its ford are. What they do
-to a cow is in `scripts/vehicle.gd` (`MUD_DRAG`, `MUD_GRIP`, `WATER_DRAG`, `WATER_GRIP`).
+Milky Way is the big one, in the same file, which also says where the oil, the mud and the ford are. What
+they do to a cow is in `scripts/vehicle.gd` (the `OIL_`, `MUD_` and `WATER_` numbers). The arrows before each
+crossing are painted by `farm/road_patches.gd`, and the WRONG WAY sign is `scripts/wrong_way.gd`.
 
 ## Running it
 
@@ -68,6 +69,7 @@ Open the folder in Godot 4.7 and press Play, or export the "Web" preset.
 - How the handling responds: `godot --headless --fixed-fps 60 res://tools/handling_check.tscn`
 - Whether the barriers hold: `godot --headless --fixed-fps 60 res://tools/barrier_check.tscn -- paris`
 - How a caravan swings, drags and hits: `godot --headless --fixed-fps 60 res://tools/caravan_check.tscn`
+- How oil spins a cow, and whether the WRONG WAY sign comes up: `godot --headless --fixed-fps 60 res://tools/oil_check.tscn -- paris`
 - Whether practice mode changes and saves the right numbers: `godot --headless --fixed-fps 60 res://tools/practice_check.tscn`
 - Draw the track pictures on the menu again, after changing a layout: `godot --rendering-driver opengl3 res://tools/render_previews.tscn`
 - The web page around the exported game is in `web/`; `web/build.sh` makes the whole thing.

@@ -1,41 +1,58 @@
 class_name RoadPatches
 extends Node3D
 
-## Things lying on the road: sticky mud to steer round, and a ford that everyone splashes through.
+## Things lying on the road: sticky mud and slippery oil to steer round, a ford that everyone splashes
+## through, and painted arrows that show the way over a level crossing.
 ## Where they are comes from the track's layout in easy_track.gd.
 
-enum { NOTHING, MUD, WATER }
+enum { NOTHING, MUD, WATER, OIL }
 
 const MUD_ACROSS := 1.9 # half the width of a patch, in metres
 const MUD_ALONG := 2.9
+const OIL_ACROSS := 1.5
+const OIL_ALONG := 2.0
 const FORD_HALF := 4.0 # half the length of road under water
 const ROAD_HALF := 4.6
 const MUD_SHADER: Shader = preload("res://shaders/mud.gdshader")
+const OIL_SHADER: Shader = preload("res://shaders/oil.gdshader")
+const ARROW_SHADER: Shader = preload("res://shaders/road_arrow.gdshader")
 const WATER_SHADER: Shader = preload("res://shaders/stream.gdshader")
 
 ## Each is {"middle", "along", "side"}, in world space. `side` points the way the lanes count.
 var muds: Array[Dictionary] = []
+var oils: Array[Dictionary] = []
 var fords: Array[Dictionary] = []
 
 ## `taken` gets the spots where no scenery may stand, as x, z and radius.
 static func lay(track: Node3D, layout: Dictionary, road_y: float, ground_y: float, taken: Array[Vector3]) -> void:
-	if not layout.has("mud"):
+	if layout.is_empty():
 		return
 	var patches := RoadPatches.new()
 	patches.name = "RoadPatches"
 	track.add_child(patches)
-	for entry: Vector2 in layout["mud"]:
+	patches._paint_arrows(track, layout["road"], road_y)
+	# Practice is for trying out the settings, so nothing there throws the cow about.
+	for entry: Vector2 in ([] if RaceSelection.practice else layout.get("oil", [])):
+		var spot := _spot(track, layout["road"], int(entry.x), road_y)
+		spot["middle"] += spot["side"] * entry.y
+		patches.oils.append(spot)
+		patches._sheet(OIL_SHADER, spot["middle"] + Vector3.UP * 0.055, spot["along"], Vector2(OIL_ACROSS, OIL_ALONG) * 2.5)
+	for entry: Vector2 in layout.get("mud", []):
 		var spot := _spot(track, layout["road"], int(entry.x), road_y)
 		spot["middle"] += spot["side"] * entry.y
 		patches.muds.append(spot)
 		patches._sheet(MUD_SHADER, spot["middle"] + Vector3.UP * 0.05, spot["along"], Vector2(MUD_ACROSS, MUD_ALONG) * 2.5)
-	for entry: Dictionary in layout["fords"]:
+	for entry: Dictionary in layout.get("fords", []):
 		var spot := _spot(track, layout["road"], entry["at"], road_y)
 		patches.fords.append(spot)
 		patches._add_stream(spot, entry, road_y, ground_y, taken)
 
 ## What lies under a cow at this spot. The caller checks that its wheels are down.
 func at(spot: Vector3) -> int:
+	for oil in oils:
+		var away: Vector3 = spot - oil["middle"]
+		if Vector2(away.dot(oil["side"]) / OIL_ACROSS, away.dot(oil["along"]) / OIL_ALONG).length() < 1.0:
+			return OIL
 	for mud in muds:
 		var away: Vector3 = spot - mud["middle"]
 		if Vector2(away.dot(mud["side"]) / MUD_ACROSS, away.dot(mud["along"]) / MUD_ALONG).length() < 1.0:
@@ -48,7 +65,7 @@ func at(spot: Vector3) -> int:
 
 ## Tells the computer cows which side of the road is clean, from a little before each patch.
 func mark_clean_lanes(waypoints: Array[TrackWaypoint]) -> void:
-	for mud in muds:
+	for mud: Dictionary in muds + oils:
 		for waypoint in waypoints:
 			var away: Vector3 = waypoint.center - mud["middle"]
 			if absf(away.dot(mud["side"])) > ROAD_HALF or waypoint.forward.dot(mud["along"]) < 0.7:
@@ -63,6 +80,24 @@ func mark_clean_lanes(waypoints: Array[TrackWaypoint]) -> void:
 				waypoint.lane_most = minf(waypoint.lane_most, lerpf(1.0, (across - MUD_ACROSS - 1.1) / half, near))
 			else:
 				waypoint.lane_least = maxf(waypoint.lane_least, lerpf(-1.0, (across + MUD_ACROSS + 1.1) / half, near))
+
+## Arrows on the road before each crossing, and one after it, for each of the two ways through.
+func _paint_arrows(track: Node3D, road: Array, road_y: float) -> void:
+	for index in road.size():
+		if road.count(road[index]) < 2:
+			continue
+		var spot := _spot(track, road, index, road_y)
+		var along: Vector3 = spot["along"]
+		# A bend is banked right up to the crossing, so there the arrow goes on the flat of the crossing.
+		var places: Array[float] = []
+		places.append_array([-6.4, -8.2, -10.0] if _is_straight(road, index - 1) else [-4.3])
+		places.append(6.4 if _is_straight(road, index + 1) else 4.3)
+		for place in places:
+			_sheet(ARROW_SHADER, spot["middle"] + along * place + Vector3.UP * 0.045, along, Vector2(3.4, 2.0))
+
+static func _is_straight(road: Array, index: int) -> bool:
+	var here: Vector2i = road[posmod(index, road.size())]
+	return road[posmod(index + 1, road.size())] - here == here - road[posmod(index - 1, road.size())]
 
 static func _spot(track: Node3D, road: Array, index: int, road_y: float) -> Dictionary:
 	var grid := track.get_node("GridMap") as GridMap

@@ -47,9 +47,9 @@ func _ready() -> void:
 		if args.has("detail"):
 			for driver: String in _stats:
 				var stat: Dictionary = _stats[driver]
-				print("RESULT    %-11s sliding %2.0f%%  airborne %2.0f%%  top %4.1f m/s  longest jump %.2fs  spins %d  sideways %2.0f%%  off road %dx  stuck %4.1fs %s  into mud %dx" % [
+				print("RESULT    %-11s sliding %2.0f%%  airborne %2.0f%%  top %4.1f m/s  longest jump %.2fs  spins %d  sideways %2.0f%%  off road %dx  stuck %4.1fs %s  into mud %dx  oil %dx" % [
 					driver, 100.0 * stat["slide"] / stat["time"], 100.0 * stat["air"] / stat["time"],
-					stat["top"], stat["jump"], stat["spins"], 100.0 * stat["wild"] / stat["time"], stat["grass"], stat["stuck"], stat["at"], stat["mud"],
+					stat["top"], stat["jump"], stat["spins"], 100.0 * stat["wild"] / stat["time"], stat["grass"], stat["stuck"], stat["at"], stat["mud"], stat["oil"],
 				])
 		get_tree().quit()
 	)
@@ -122,10 +122,11 @@ func _physics_process(delta: float) -> void:
 		var cow := node as Vehicle
 		if not cow.driving_enabled:
 			continue
-		var stat: Dictionary = _stats.get_or_add(cow.driver_name, {"time": 0.0, "slide": 0.0, "top": 0.0, "air": 0.0, "stuck": 0.0, "at": Vector3.ZERO, "jump": 0.0, "grass": 0, "spins": 0, "wild": 0.0, "spun": false, "mud": 0, "wading": 0})
+		var stat: Dictionary = _stats.get_or_add(cow.driver_name, {"time": 0.0, "slide": 0.0, "top": 0.0, "air": 0.0, "stuck": 0.0, "at": Vector3.ZERO, "jump": 0.0, "grass": 0, "spins": 0, "wild": 0.0, "spun": false, "mud": 0, "oil": 0, "wading": 0})
 		stat["time"] += delta
 		stat["mud"] += int(cow.wading == RoadPatches.MUD and stat["wading"] != RoadPatches.MUD)
 		stat["wading"] = cow.wading
+		stat["oil"] = cow.oil_spins
 		if cow.caravan != null:
 			_measure_caravan(cow)
 		if _grid != null:

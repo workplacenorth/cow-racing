@@ -54,7 +54,7 @@ canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-h
 <script>
 {
 const play = document.getElementById('play'), gate = document.getElementById('gate'), canvas = document.getElementById('canvas');
-const SIZES = { 'game.wasm.bin': 10084286, 'game.pck.bin': 4972837 };
+const SIZES = { 'game.wasm.bin': 10084286, 'game.pck.bin': 4984452 };
 const total = Object.values(SIZES).reduce((a, b) => a + b);
 let got = 0;
 const show = part => { play.textContent = `Loading ${Math.floor(100 * part)}%`; };

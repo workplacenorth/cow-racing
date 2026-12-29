@@ -28,6 +28,7 @@ const GRASS_PATIENCE := 2.6
 var cars: Node3D
 var coach: PracticeCoach
 var tuning: TuningPanel
+var wrong_way: WrongWay
 var _road_map: RoadMap
 var standings: Array[CarRaceState] = []
 var race_elapsed: float = 0.0
@@ -122,6 +123,8 @@ func _ready() -> void:
 	_mark_players()
 	tuning = TuningPanel.new()
 	add_child(tuning)
+	wrong_way = WrongWay.new()
+	add_child(wrong_way)
 	if RaceSelection.practice:
 		coach = PracticeCoach.new()
 		add_child(coach)
@@ -183,6 +186,7 @@ func _process(delta: float) -> void:
 			_count_laps(state)
 			_look_out_for_strays(state, delta)
 
+	wrong_way.watch(standings, waypoint_generator.waypoints, delta)
 	_keep_it_close()
 	_standings_accumulator += delta
 	if _standings_accumulator >= standings_update_interval:
