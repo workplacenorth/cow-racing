@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://dkh30i5jluoih"]
+
+[ext_resource type="PackedScene" uid="uid://75ntljj6aml6" path="res://models/city/streetlight.gltf" id="1_skuyu"]
+
+[node name="StreetLights-row" type="Node3D" unique_id=1599734660]
+
+[node name="streetlight3" parent="." unique_id=1018605870 instance=ExtResource("1_skuyu")]
+transform = Transform3D(-2.5520601, 0, -2.2310819e-07, 0, 2.5520601, 0, 2.2310819e-07, 0, -2.5520601, 15.18244, -0.07203579, 6.9488564)
+
+[node name="streetlight5" parent="." unique_id=73481847 instance=ExtResource("1_skuyu")]
+transform = Transform3D(-2.5520601, 0, -2.2310819e-07, 0, 2.5520601, 0, 2.2310819e-07, 0, -2.5520601, 15.182441, -0.07203579, 10.468887)
+
+[node name="streetlight7" parent="." unique_id=1631380491 instance=ExtResource("1_skuyu")]
+transform = Transform3D(-2.5520601, 0, -2.2310819e-07, 0, 2.5520601, 0, 2.2310819e-07, 0, -2.5520601, 15.18244, -0.07203579, -0.12455559)
+
+[node name="streetlight9" parent="." unique_id=2140636022 instance=ExtResource("1_skuyu")]
+transform = Transform3D(-2.5520601, 0, -2.2310819e-07, 0, 2.5520601, 0, 2.2310819e-07, 0, -2.5520601, 15.18244, -0.07203579, 3.3954754)
+
+[node name="streetlight10" parent="." unique_id=2001757681 instance=ExtResource("1_skuyu")]
+transform = Transform3D(2.5520601, 0, 0, 0, 2.5520601, 0, 0, 0, 2.5520601, 7.2455587, -0.07203579, 3.395475)
+
+[node name="streetlight12" parent="." unique_id=34312926 instance=ExtResource("1_skuyu")]
+transform = Transform3D(2.5520601, 0, 0, 0, 2.5520601, 0, 0, 0, 2.5520601, 7.2455587, -0.07203579, -0.12455559)
+
+[node name="streetlight16" parent="." unique_id=471927679 instance=ExtResource("1_skuyu")]
+transform = Transform3D(2.5520601, 0, 0, 0, 2.5520601, 0, 0, 0, 2.5520601, 7.2455587, -0.07203579, 6.9488564)
+
+[node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=2094287907]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 15.6875, 2.2976685, 3.3969727)
+spot_angle = 17.11
+
+[node name="SpotLight3D3" type="SpotLight3D" parent="." unique_id=43780619]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 15.6875, 2.2976685, -0.15695858)
+spot_angle = 17.11
+
+[node name="SpotLight3D6" type="SpotLight3D" parent="." unique_id=302266687]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 15.6875, 2.2976685, 6.935317)
+spot_angle = 17.11
+
+[node name="SpotLight3D8" type="SpotLight3D" parent="." unique_id=2060986303]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 15.6875, 2.2976685, 10.442486)
+spot_angle = 17.11
+
+[node name="SpotLight3D9" type="SpotLight3D" parent="." unique_id=1009075460]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 6.7605457, 2.2976685, 3.3969727)
+spot_angle = 17.11
+
+[node name="SpotLight3D11" type="SpotLight3D" parent="." unique_id=189091077]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 6.7605457, 2.2976685, -0.15695858)
+spot_angle = 17.11
+
+[node name="SpotLight3D14" type="SpotLight3D" parent="." unique_id=805828498]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 6.7605457, 2.2976685, 6.935317)
+spot_angle = 17.11
+
+[node name="SingleStreetLight" type="Node3D" parent="." unique_id=422820992]
+
+[node name="SpotLight3D16" type="SpotLight3D" parent="SingleStreetLight" unique_id=1257564690]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 6.7605457, 2.2976685, 10.442486)
+light_energy = 2.426
+spot_range = 9.663
+spot_angle = 17.11
+
+[node name="streetlight14" parent="SingleStreetLight" unique_id=1050635060 instance=ExtResource("1_skuyu")]
+transform = Transform3D(2.5520601, 0, 0, 0, 2.5520601, 0, 0, 0, 2.5520601, 7.2455587, -0.07203579, 10.468887)

@@ -1,0 +1,1184 @@
+[gd_scene format=3 uid="uid://xqrsn52l8lvl"]
+
+[ext_resource type="Script" uid="uid://dvaqw8rt4ilqt" path="res://scripts/options_menu.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://byqqbebrbr4l2" path="res://splash-screen.png" id="2_background"]
+[ext_resource type="Texture2D" uid="uid://bmxogxe77h62e" path="res://sprites/results-finish-flag.svg" id="3_race"]
+[ext_resource type="Texture2D" uid="uid://1l3p0qocqkgv" path="res://sprites/shuffle.svg" id="4_random"]
+[ext_resource type="Texture2D" uid="uid://b4tllwj2bashs" path="res://sprites/floppy.svg" id="5_save"]
+[ext_resource type="Texture2D" uid="uid://dq7mxeohil7ux" path="res://sprites/weather-fair.svg" id="6_fair"]
+[ext_resource type="Texture2D" uid="uid://cu8oc0n5fnc3y" path="res://sprites/weather-rain.svg" id="7_rain"]
+[ext_resource type="Texture2D" uid="uid://cyw6sn0by1e1" path="res://sprites/weather-snow.svg" id="8_snow"]
+[ext_resource type="Texture2D" uid="uid://c4wmbprew4x1k" path="res://sprites/daytime-day.svg" id="9_day"]
+[ext_resource type="Texture2D" uid="uid://c6gtiatc8qsel" path="res://sprites/daytime-night.svg" id="10_night"]
+[ext_resource type="Texture2D" uid="uid://yb7expqoqxvb" path="res://sprites/laps-one.svg" id="11_lap_one"]
+[ext_resource type="Texture2D" uid="uid://dlmoa1on0tsn" path="res://sprites/laps-two.svg" id="12_lap_two"]
+[ext_resource type="Texture2D" uid="uid://cqkoyikce2m8l" path="res://sprites/laps-three.svg" id="13_lap_three"]
+[ext_resource type="Texture2D" path="res://sprites/cows/daisy.png" id="14_daisy"]
+[ext_resource type="Texture2D" path="res://sprites/cows/bessie.png" id="15_bessie"]
+[ext_resource type="Texture2D" path="res://sprites/cows/angus.png" id="16_angus"]
+[ext_resource type="Texture2D" path="res://sprites/cows/hamish.png" id="17_hamish"]
+[ext_resource type="Texture2D" path="res://sprites/cows/clementine.png" id="18_clementine"]
+[ext_resource type="Texture2D" path="res://sprites/cows/luna.png" id="19_luna"]
+[ext_resource type="Texture2D" uid="uid://bjyw5rayba4jb" path="res://sprites/arrow-keys.svg" id="20_arrows"]
+[ext_resource type="Texture2D" uid="uid://bmpjybdc5hicv" path="res://sprites/cpu.svg" id="23_cpu"]
+[ext_resource type="AudioStream" uid="uid://io4pmr3lo1dy" path="res://audio/impact.ogg" id="24_error"]
+[ext_resource type="Texture2D" uid="uid://buovvwfvgu53j" path="res://sprites/fullscreen.svg" id="25_fullscreen"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_status"]
+bg_color = Color(0.02, 0.03, 0.05, 0.92)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_pilot_focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.84, 0.28, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fvot6"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.24, 0.24, 0.24, 1)
+
+[node name="OptionsMenu" type="Control" unique_id=1938348004]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="." unique_id=402063251]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundShade" type="ColorRect" parent="." unique_id=823968270]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.38)
+
+[node name="Content" type="VBoxContainer" parent="." unique_id=45762472]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 20.0
+offset_right = -10.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="PilotGrid" type="GridContainer" parent="Content" unique_id=560799151]
+custom_minimum_size = Vector2(0, 292)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="Daisy" type="Button" parent="Content/PilotGrid" unique_id=1651373233]
+custom_minimum_size = Vector2(0, 142)
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_neighbor_left = NodePath("../Angus")
+focus_neighbor_top = NodePath("../../SettingsBar/Time/Day")
+focus_neighbor_right = NodePath("../Bessie")
+focus_neighbor_bottom = NodePath("../Hamish")
+mouse_default_cursor_shape = 2
+
+[node name="Portrait" type="TextureRect" parent="Content/PilotGrid/Daisy" unique_id=237987907]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("14_daisy")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="Content/PilotGrid/Daisy" unique_id=958255321]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.22)
+
+[node name="Accent" type="ColorRect" parent="Content/PilotGrid/Daisy" unique_id=2077266322]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 8.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.06, 0.1, 1)
+
+[node name="Name" type="Label" parent="Content/PilotGrid/Daisy" unique_id=1658380667]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -38.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Daisy"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Status" type="PanelContainer" parent="Content/PilotGrid/Daisy" unique_id=435015316]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -68.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 34.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_status")
+
+[node name="Label" type="Label" parent="Content/PilotGrid/Daisy/Status" unique_id=1058123551]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Content/PilotGrid/Daisy/Status" unique_id=1973265273]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("23_cpu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FocusFrame" type="Panel" parent="Content/PilotGrid/Daisy" unique_id=2017007618]
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_pilot_focus")
+
+[node name="Bessie" type="Button" parent="Content/PilotGrid" unique_id=1121375342]
+custom_minimum_size = Vector2(0, 142)
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_neighbor_left = NodePath("../Daisy")
+focus_neighbor_top = NodePath("../../SettingsBar/Weather/Rain")
+focus_neighbor_right = NodePath("../Angus")
+focus_neighbor_bottom = NodePath("../Clementine")
+mouse_default_cursor_shape = 2
+
+[node name="Portrait" type="TextureRect" parent="Content/PilotGrid/Bessie" unique_id=1773626197]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("15_bessie")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="Content/PilotGrid/Bessie" unique_id=1873737523]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.22)
+
+[node name="Accent" type="ColorRect" parent="Content/PilotGrid/Bessie" unique_id=535529218]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 8.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.082, 0.212, 0.761, 1)
+
+[node name="Name" type="Label" parent="Content/PilotGrid/Bessie" unique_id=992000708]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -38.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Bessie"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Status" type="PanelContainer" parent="Content/PilotGrid/Bessie" unique_id=1278033032]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -68.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 34.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_status")
+
+[node name="Label" type="Label" parent="Content/PilotGrid/Bessie/Status" unique_id=1967512998]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Content/PilotGrid/Bessie/Status" unique_id=16252070]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("23_cpu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FocusFrame" type="Panel" parent="Content/PilotGrid/Bessie" unique_id=85120423]
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_pilot_focus")
+
+[node name="Angus" type="Button" parent="Content/PilotGrid" unique_id=1127361640]
+custom_minimum_size = Vector2(0, 142)
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_neighbor_left = NodePath("../Bessie")
+focus_neighbor_top = NodePath("../../SettingsBar/Laps/Two")
+focus_neighbor_right = NodePath("../Daisy")
+focus_neighbor_bottom = NodePath("../Luna")
+mouse_default_cursor_shape = 2
+
+[node name="Portrait" type="TextureRect" parent="Content/PilotGrid/Angus" unique_id=2133576233]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("16_angus")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="Content/PilotGrid/Angus" unique_id=1648185660]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.22)
+
+[node name="Accent" type="ColorRect" parent="Content/PilotGrid/Angus" unique_id=226075289]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 8.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.85, 0.08, 0.08, 1)
+
+[node name="Name" type="Label" parent="Content/PilotGrid/Angus" unique_id=180474836]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -38.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Angus"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Status" type="PanelContainer" parent="Content/PilotGrid/Angus" unique_id=113984820]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -68.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 34.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_status")
+
+[node name="Label" type="Label" parent="Content/PilotGrid/Angus/Status" unique_id=990646435]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Content/PilotGrid/Angus/Status" unique_id=505088485]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("23_cpu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FocusFrame" type="Panel" parent="Content/PilotGrid/Angus" unique_id=1262457516]
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_pilot_focus")
+
+[node name="Hamish" type="Button" parent="Content/PilotGrid" unique_id=225604844]
+custom_minimum_size = Vector2(0, 142)
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_neighbor_left = NodePath("../Luna")
+focus_neighbor_top = NodePath("../Daisy")
+focus_neighbor_right = NodePath("../Clementine")
+focus_neighbor_bottom = NodePath("../../PlayerBar/PlayerSlot1")
+mouse_default_cursor_shape = 2
+
+[node name="Portrait" type="TextureRect" parent="Content/PilotGrid/Hamish" unique_id=2144953095]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("17_hamish")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="Content/PilotGrid/Hamish" unique_id=815954465]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.22)
+
+[node name="Accent" type="ColorRect" parent="Content/PilotGrid/Hamish" unique_id=495951999]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 8.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0, 0.498, 1)
+
+[node name="Name" type="Label" parent="Content/PilotGrid/Hamish" unique_id=389027794]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -38.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Hamish"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Status" type="PanelContainer" parent="Content/PilotGrid/Hamish" unique_id=2025429807]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -68.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 34.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_status")
+
+[node name="Label" type="Label" parent="Content/PilotGrid/Hamish/Status" unique_id=2139942205]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Content/PilotGrid/Hamish/Status" unique_id=613026403]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("23_cpu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FocusFrame" type="Panel" parent="Content/PilotGrid/Hamish" unique_id=555764763]
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_pilot_focus")
+
+[node name="Clementine" type="Button" parent="Content/PilotGrid" unique_id=1457807671]
+custom_minimum_size = Vector2(0, 142)
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_neighbor_left = NodePath("../Hamish")
+focus_neighbor_top = NodePath("../Bessie")
+focus_neighbor_right = NodePath("../Luna")
+focus_neighbor_bottom = NodePath("../../PlayerBar/PlayerSlot2")
+mouse_default_cursor_shape = 2
+
+[node name="Portrait" type="TextureRect" parent="Content/PilotGrid/Clementine" unique_id=1183992419]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("18_clementine")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="Content/PilotGrid/Clementine" unique_id=1031469859]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.22)
+
+[node name="Accent" type="ColorRect" parent="Content/PilotGrid/Clementine" unique_id=7778827]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 8.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.95, 0.95, 1)
+
+[node name="Name" type="Label" parent="Content/PilotGrid/Clementine" unique_id=1409235844]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -38.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Clementine"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Status" type="PanelContainer" parent="Content/PilotGrid/Clementine" unique_id=1438605792]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -68.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 34.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_status")
+
+[node name="Label" type="Label" parent="Content/PilotGrid/Clementine/Status" unique_id=15337570]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Content/PilotGrid/Clementine/Status" unique_id=1983327670]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("23_cpu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FocusFrame" type="Panel" parent="Content/PilotGrid/Clementine" unique_id=59244245]
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_pilot_focus")
+
+[node name="Luna" type="Button" parent="Content/PilotGrid" unique_id=760501267]
+custom_minimum_size = Vector2(0, 142)
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_neighbor_left = NodePath("../Clementine")
+focus_neighbor_top = NodePath("../Angus")
+focus_neighbor_right = NodePath("../Hamish")
+focus_neighbor_bottom = NodePath("../../PlayerBar/PlayerSlot3")
+mouse_default_cursor_shape = 2
+
+[node name="Portrait" type="TextureRect" parent="Content/PilotGrid/Luna" unique_id=260823299]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("19_luna")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="Content/PilotGrid/Luna" unique_id=1175201380]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.22)
+
+[node name="Accent" type="ColorRect" parent="Content/PilotGrid/Luna" unique_id=361688593]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 8.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.18, 0.72, 0.32, 1)
+
+[node name="Name" type="Label" parent="Content/PilotGrid/Luna" unique_id=907823514]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -38.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Luna"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Status" type="PanelContainer" parent="Content/PilotGrid/Luna" unique_id=1668348266]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -68.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 34.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_status")
+
+[node name="Label" type="Label" parent="Content/PilotGrid/Luna/Status" unique_id=2042524930]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Content/PilotGrid/Luna/Status" unique_id=33375905]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("23_cpu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FocusFrame" type="Panel" parent="Content/PilotGrid/Luna" unique_id=874422069]
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_pilot_focus")
+
+[node name="PlayerBar" type="HBoxContainer" parent="Content" unique_id=2064755707]
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PlayerSlot1" type="Button" parent="Content/PlayerBar" unique_id=383788116]
+custom_minimum_size = Vector2(0, 86)
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../PlayerSlot4")
+focus_neighbor_top = NodePath("../../PilotGrid/Hamish")
+focus_neighbor_right = NodePath("../PlayerSlot2")
+focus_neighbor_bottom = NodePath("../../SettingsBar/Time/Day")
+mouse_default_cursor_shape = 2
+
+[node name="Row" type="HBoxContainer" parent="Content/PlayerBar/PlayerSlot1" unique_id=1825276565]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Portrait" type="TextureRect" parent="Content/PlayerBar/PlayerSlot1/Row" unique_id=1132062807]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+texture = ExtResource("14_daisy")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Scheme" type="Control" parent="Content/PlayerBar/PlayerSlot1/Row" unique_id=1690417636]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/PlayerBar/PlayerSlot1/Row/Scheme" unique_id=1214554178]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -27.0
+offset_top = -27.0
+offset_right = 27.0
+offset_bottom = 27.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("20_arrows")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Number" type="Label" parent="Content/PlayerBar/PlayerSlot1/Row/Scheme" unique_id=1206728463]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="PlayerSlot2" type="Button" parent="Content/PlayerBar" unique_id=978805163]
+custom_minimum_size = Vector2(0, 86)
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../PlayerSlot1")
+focus_neighbor_top = NodePath("../../PilotGrid/Clementine")
+focus_neighbor_right = NodePath("../PlayerSlot3")
+focus_neighbor_bottom = NodePath("../../SettingsBar/Time/Day")
+mouse_default_cursor_shape = 2
+
+[node name="Row" type="HBoxContainer" parent="Content/PlayerBar/PlayerSlot2" unique_id=853206343]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Portrait" type="TextureRect" parent="Content/PlayerBar/PlayerSlot2/Row" unique_id=1592846156]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+texture = ExtResource("15_bessie")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Scheme" type="Control" parent="Content/PlayerBar/PlayerSlot2/Row" unique_id=328560134]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/PlayerBar/PlayerSlot2/Row/Scheme" unique_id=1171512553]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -27.0
+offset_top = -27.0
+offset_right = 27.0
+offset_bottom = 27.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("23_cpu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Number" type="Label" parent="Content/PlayerBar/PlayerSlot2/Row/Scheme" unique_id=922955256]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="PlayerSlot3" type="Button" parent="Content/PlayerBar" unique_id=813539838]
+custom_minimum_size = Vector2(0, 86)
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../PlayerSlot2")
+focus_neighbor_top = NodePath("../../PilotGrid/Luna")
+focus_neighbor_right = NodePath("../PlayerSlot4")
+focus_neighbor_bottom = NodePath("../../SettingsBar/Laps/Two")
+mouse_default_cursor_shape = 2
+
+[node name="Row" type="HBoxContainer" parent="Content/PlayerBar/PlayerSlot3" unique_id=904119451]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Portrait" type="TextureRect" parent="Content/PlayerBar/PlayerSlot3/Row" unique_id=2048558762]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+texture = ExtResource("16_angus")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Scheme" type="Control" parent="Content/PlayerBar/PlayerSlot3/Row" unique_id=333607430]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/PlayerBar/PlayerSlot3/Row/Scheme" unique_id=629373336]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -27.0
+offset_top = -27.0
+offset_right = 27.0
+offset_bottom = 27.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("23_cpu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Number" type="Label" parent="Content/PlayerBar/PlayerSlot3/Row/Scheme" unique_id=30970943]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="PlayerSlot4" type="Button" parent="Content/PlayerBar" unique_id=1996752832]
+custom_minimum_size = Vector2(0, 86)
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../PlayerSlot3")
+focus_neighbor_top = NodePath("../../PilotGrid/Luna")
+focus_neighbor_right = NodePath("../PlayerSlot1")
+focus_neighbor_bottom = NodePath("../../SettingsBar/Race")
+mouse_default_cursor_shape = 2
+
+[node name="Row" type="HBoxContainer" parent="Content/PlayerBar/PlayerSlot4" unique_id=1445771340]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Portrait" type="TextureRect" parent="Content/PlayerBar/PlayerSlot4/Row" unique_id=40489488]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+texture = ExtResource("17_hamish")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Scheme" type="Control" parent="Content/PlayerBar/PlayerSlot4/Row" unique_id=49357535]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Content/PlayerBar/PlayerSlot4/Row/Scheme" unique_id=1024499833]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -27.0
+offset_top = -27.0
+offset_right = 27.0
+offset_bottom = 27.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("23_cpu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Number" type="Label" parent="Content/PlayerBar/PlayerSlot4/Row/Scheme" unique_id=1202209904]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="SettingsBar" type="HBoxContainer" parent="Content" unique_id=827695469]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 8
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Time" type="HBoxContainer" parent="Content/SettingsBar" unique_id=506801721]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_constants/separation = 0
+
+[node name="Day" type="Button" parent="Content/SettingsBar/Time" unique_id=356853550]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+focus_neighbor_left = NodePath("../../Race")
+focus_neighbor_top = NodePath("../../../PlayerBar/PlayerSlot2")
+focus_neighbor_right = NodePath("../Night")
+focus_neighbor_bottom = NodePath("../../Race")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CompactButton"
+icon = ExtResource("9_day")
+icon_alignment = 1
+
+[node name="Night" type="Button" parent="Content/SettingsBar/Time" unique_id=469927353]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+focus_neighbor_left = NodePath("../Day")
+focus_neighbor_top = NodePath("../../../PlayerBar/PlayerSlot2")
+focus_neighbor_right = NodePath("../../Weather/Fair")
+focus_neighbor_bottom = NodePath("../../Race")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CompactButton"
+icon = ExtResource("10_night")
+icon_alignment = 1
+
+[node name="Weather" type="HBoxContainer" parent="Content/SettingsBar" unique_id=296145829]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_constants/separation = 0
+
+[node name="Fair" type="Button" parent="Content/SettingsBar/Weather" unique_id=274454112]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+focus_neighbor_left = NodePath("../../Time/Night")
+focus_neighbor_top = NodePath("../../../PlayerBar/PlayerSlot2")
+focus_neighbor_right = NodePath("../Rain")
+focus_neighbor_bottom = NodePath("../../Race")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CompactButton"
+icon = ExtResource("6_fair")
+icon_alignment = 1
+
+[node name="Rain" type="Button" parent="Content/SettingsBar/Weather" unique_id=1646438200]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+focus_neighbor_left = NodePath("../Fair")
+focus_neighbor_top = NodePath("../../../PlayerBar/PlayerSlot2")
+focus_neighbor_right = NodePath("../Snow")
+focus_neighbor_bottom = NodePath("../../Race")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CompactButton"
+icon = ExtResource("7_rain")
+icon_alignment = 1
+
+[node name="Snow" type="Button" parent="Content/SettingsBar/Weather" unique_id=363860548]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+focus_neighbor_left = NodePath("../Rain")
+focus_neighbor_top = NodePath("../../../PlayerBar/PlayerSlot3")
+focus_neighbor_right = NodePath("../../Laps/One")
+focus_neighbor_bottom = NodePath("../../Race")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CompactButton"
+icon = ExtResource("8_snow")
+icon_alignment = 1
+
+[node name="Laps" type="HBoxContainer" parent="Content/SettingsBar" unique_id=2088688932]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_constants/separation = 0
+
+[node name="One" type="Button" parent="Content/SettingsBar/Laps" unique_id=1298925699]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+focus_neighbor_left = NodePath("../../Weather/Snow")
+focus_neighbor_top = NodePath("../../../PlayerBar/PlayerSlot3")
+focus_neighbor_right = NodePath("../Two")
+focus_neighbor_bottom = NodePath("../../Race")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CompactButton"
+icon = ExtResource("11_lap_one")
+icon_alignment = 1
+
+[node name="Two" type="Button" parent="Content/SettingsBar/Laps" unique_id=644676231]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+focus_neighbor_left = NodePath("../One")
+focus_neighbor_top = NodePath("../../../PlayerBar/PlayerSlot3")
+focus_neighbor_right = NodePath("../Three")
+focus_neighbor_bottom = NodePath("../../Race")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CompactButton"
+icon = ExtResource("12_lap_two")
+icon_alignment = 1
+
+[node name="Three" type="Button" parent="Content/SettingsBar/Laps" unique_id=22065673]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+focus_neighbor_left = NodePath("../Two")
+focus_neighbor_top = NodePath("../../../PlayerBar/PlayerSlot3")
+focus_neighbor_right = NodePath("../../Fullscreen")
+focus_neighbor_bottom = NodePath("../../Race")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CompactButton"
+icon = ExtResource("13_lap_three")
+icon_alignment = 1
+
+[node name="Fullscreen" type="Button" parent="Content/SettingsBar" unique_id=2072537600]
+custom_minimum_size = Vector2(52, 52)
+custom_maximum_size = Vector2(52, 52)
+layout_mode = 2
+focus_neighbor_left = NodePath("../Laps/Three")
+focus_neighbor_top = NodePath("../../PlayerBar/PlayerSlot4")
+focus_neighbor_right = NodePath("../Random")
+focus_neighbor_bottom = NodePath("../Race")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CompactButton"
+icon = ExtResource("25_fullscreen")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Spacer" type="Control" parent="Content/SettingsBar" unique_id=1235338835]
+custom_maximum_size = Vector2(52, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Random" type="Button" parent="Content/SettingsBar" unique_id=1807909038]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+focus_neighbor_left = NodePath("../Fullscreen")
+focus_neighbor_top = NodePath("../../PlayerBar/PlayerSlot3")
+focus_neighbor_right = NodePath("../Save")
+focus_neighbor_bottom = NodePath("../../PilotGrid/Angus")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CompactButton"
+icon = ExtResource("4_random")
+icon_alignment = 1
+
+[node name="Save" type="Button" parent="Content/SettingsBar" unique_id=1185590182]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+focus_neighbor_left = NodePath("../Random")
+focus_neighbor_top = NodePath("../../PlayerBar/PlayerSlot4")
+focus_neighbor_right = NodePath("../Race")
+focus_neighbor_bottom = NodePath("../../PilotGrid/Angus")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CompactButton"
+icon = ExtResource("5_save")
+icon_alignment = 1
+
+[node name="Race" type="Button" parent="Content/SettingsBar" unique_id=1493359462]
+custom_minimum_size = Vector2(52, 52)
+custom_maximum_size = Vector2(52, 52)
+layout_mode = 2
+tooltip_text = "RACE"
+focus_neighbor_left = NodePath("../Save")
+focus_neighbor_top = NodePath("../../PlayerBar/PlayerSlot4")
+focus_neighbor_right = NodePath("../Time/Day")
+focus_neighbor_bottom = NodePath("../../PilotGrid/Angus")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CompactButton"
+theme_override_styles/normal = SubResource("StyleBoxFlat_fvot6")
+icon = ExtResource("3_race")
+icon_alignment = 1
+expand_icon = true
+
+[node name="ErrorPlayer" type="AudioStreamPlayer" parent="." unique_id=1885618268]
+stream = ExtResource("24_error")
+volume_db = -16.0
+pitch_scale = 1.45

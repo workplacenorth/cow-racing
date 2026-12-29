@@ -1,0 +1,466 @@
+[gd_scene format=3 uid="uid://cy382kcvapi4g"]
+
+[ext_resource type="Script" uid="uid://b5hs2dxnvsr6n" path="res://scripts/main_menu.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://byqqbebrbr4l2" path="res://splash-screen.png" id="2_background"]
+[ext_resource type="LabelSettings" uid="uid://dd86stn2888my" path="res://resources/city_label_settings.tres" id="3_rtw2f"]
+[ext_resource type="Texture2D" uid="uid://djogvgttxibpn" path="res://sprites/quit.svg" id="4_quit"]
+
+[node name="MainMenu" type="Control" unique_id=459776246]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1548637862]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundShade" type="ColorRect" parent="." unique_id=575082289]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.3)
+
+[node name="TrackGrid" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+
+[node name="Paris" type="Button" parent="TrackGrid" unique_id=707157219]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+flat = true
+
+[node name="Preview" type="TextureRect" parent="TrackGrid/Paris" unique_id=1519345237]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="TrackGrid/Paris" unique_id=172201067]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.2)
+
+[node name="CityLabel" type="Label" parent="TrackGrid/Paris" unique_id=1648883024]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -72.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 36
+text = "DAISY FIELD"
+label_settings = ExtResource("3_rtw2f")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SelectionFrame" type="Panel" parent="TrackGrid/Paris" unique_id=2082436180]
+visible = false
+z_index = 5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"SelectionFrame"
+
+[node name="Marseille" type="Button" parent="TrackGrid" unique_id=1859771612]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+flat = true
+
+[node name="Preview" type="TextureRect" parent="TrackGrid/Marseille" unique_id=1244435436]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="TrackGrid/Marseille" unique_id=610411994]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.2)
+
+[node name="CityLabel" type="Label" parent="TrackGrid/Marseille" unique_id=1917561088]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -72.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 36
+text = "MUDDY GULCH"
+label_settings = ExtResource("3_rtw2f")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SelectionFrame" type="Panel" parent="TrackGrid/Marseille" unique_id=2082436181]
+visible = false
+z_index = 5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"SelectionFrame"
+
+[node name="Limoges" type="Button" parent="TrackGrid" unique_id=106822650]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+flat = true
+
+[node name="Preview" type="TextureRect" parent="TrackGrid/Limoges" unique_id=16404306]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="TrackGrid/Limoges" unique_id=2119047485]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.2)
+
+[node name="CityLabel" type="Label" parent="TrackGrid/Limoges" unique_id=39570125]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -72.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 36
+text = "HAY HOLLOW"
+label_settings = ExtResource("3_rtw2f")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SelectionFrame" type="Panel" parent="TrackGrid/Limoges" unique_id=2082436182]
+visible = false
+z_index = 5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"SelectionFrame"
+
+[node name="Lyon" type="Button" parent="TrackGrid" unique_id=1700040413]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+flat = true
+
+[node name="Preview" type="TextureRect" parent="TrackGrid/Lyon" unique_id=1536931630]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="TrackGrid/Lyon" unique_id=228817101]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.2)
+
+[node name="CityLabel" type="Label" parent="TrackGrid/Lyon" unique_id=1923965175]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -72.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 36
+text = "CLOVER BEND"
+label_settings = ExtResource("3_rtw2f")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SelectionFrame" type="Panel" parent="TrackGrid/Lyon" unique_id=2082436183]
+visible = false
+z_index = 5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"SelectionFrame"
+
+[node name="MilkyWay" type="Button" parent="TrackGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+flat = true
+
+[node name="Preview" type="TextureRect" parent="TrackGrid/MilkyWay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="TrackGrid/MilkyWay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.2)
+
+[node name="CityLabel" type="Label" parent="TrackGrid/MilkyWay"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -72.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 36
+text = "MILKY WAY"
+label_settings = ExtResource("3_rtw2f")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SelectionFrame" type="Panel" parent="TrackGrid/MilkyWay"]
+visible = false
+z_index = 5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"SelectionFrame"
+
+[node name="Options" type="Button" parent="." unique_id=2016133167]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -263.0
+offset_top = -54.399994
+offset_right = -61.0
+offset_bottom = -6.4000244
+grow_horizontal = 0
+grow_vertical = 0
+pivot_offset = Vector2(101, 24)
+focus_neighbor_left = NodePath("../TrackGrid/Lyon")
+focus_neighbor_top = NodePath("../Quit")
+focus_neighbor_right = NodePath("../Quit")
+focus_neighbor_bottom = NodePath("../Quit")
+theme_type_variation = &"CompactButton"
+
+[node name="Shade" type="ColorRect" parent="Options" unique_id=1233481440]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Portrait" type="TextureRect" parent="Options" unique_id=388672804]
+texture_filter = 1
+layout_mode = 0
+offset_left = 3.5999758
+offset_top = 4.399994
+offset_right = 31.599976
+offset_bottom = 32.399994
+scale = Vector2(1.4120777, 1.4120777)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LapIcon" type="TextureRect" parent="Options" unique_id=649597507]
+texture_filter = 1
+layout_mode = 0
+offset_left = 56.0
+offset_top = 5.0
+offset_right = 88.0
+offset_bottom = 37.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TimeIcon" type="TextureRect" parent="Options" unique_id=816277354]
+texture_filter = 1
+layout_mode = 0
+offset_left = 106.0
+offset_top = 5.0
+offset_right = 134.0
+offset_bottom = 33.0
+scale = Vector2(1.3438811, 1.3438811)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WeatherIcon" type="TextureRect" parent="Options" unique_id=816277356]
+layout_mode = 0
+offset_left = 157.0
+offset_top = 4.0
+offset_right = 185.0
+offset_bottom = 32.0
+scale = Vector2(1.3639519, 1.3639519)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Quit" type="Button" parent="." unique_id=2016133168]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -55.599976
+offset_top = -55.0
+offset_right = -7.5999756
+offset_bottom = -7.0
+grow_horizontal = 0
+grow_vertical = 0
+pivot_offset = Vector2(24, 24)
+focus_neighbor_left = NodePath("../Options")
+focus_neighbor_top = NodePath("../TrackGrid/Lyon")
+focus_neighbor_right = NodePath("../Options")
+focus_neighbor_bottom = NodePath("../TrackGrid/Marseille")
+theme_type_variation = &"CompactButton"
+
+[node name="Icon" type="TextureRect" parent="Quit" unique_id=2016133169]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_quit")
+expand_mode = 1
+stretch_mode = 5

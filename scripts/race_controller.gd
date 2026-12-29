@@ -1,0 +1,591 @@
+extends Node
+
+class_name RaceController
+
+signal race_started
+signal standings_updated(standings: Array)
+signal car_finished(state: CarRaceState)
+signal classification_started(duration: float)
+signal race_finished(standings: Array)
+
+@export_range(0.1, 2.0, 0.1) var blink_interval: float = 0.5
+@export_range(1.0, 60.0, 1.0) var classification_window: float = 15.0
+@export_range(0.05, 1.0, 0.05) var standings_update_interval: float = 0.1
+@export_range(1.0, 2.0, 0.1) var post_finish_coast_distance: float = 1.5
+@export_node_path("RaceTrafficLight") var traffic_light_path: NodePath
+
+
+@onready var traffic_light: RaceTrafficLight = get_node(traffic_light_path)
+@onready var game_ui: GameUI = get_node("../UI/GameUI")
+@onready var track_path: Path3D = get_node("../PATH/TrackPath")
+@onready var waypoint_generator: AIWaypointGenerator = get_node("../PATH/WaypointGenerator")
+@onready var race_track: Node3D = get_parent() as Node3D
+
+const CLOSE_UP_SECONDS := 1.4
+## Seconds on the grass before a cow is put back on the road.
+const GRASS_PATIENCE := 2.6
+
+var cars: Node3D
+var coach: PracticeCoach
+var tuning: TuningPanel
+var _road_map: RoadMap
+var standings: Array[CarRaceState] = []
+var race_elapsed: float = 0.0
+var classification_time_remaining: float = 0.0
+
+var _states_by_car: Dictionary = {}
+var _winner: CarRaceState
+var _race_running: bool = false
+var _classification_active: bool = false
+var _standings_accumulator: float = 0.0
+var _path_length: float = 0.0
+var _start_offset: float = 0.0
+var _orange_enabled: bool = true
+var _red_enabled: bool = false
+var _blink_timer: Timer
+var _classification_light_timer: Timer
+var _countdown_audio: AudioStreamPlayer
+var _finish_audio: AudioStreamPlayer
+var _low_tone: AudioStreamWAV
+var _high_tone: AudioStreamWAV
+
+const TONE_SAMPLE_RATE: int = 22050
+const TONE_DURATION: float = 1.0
+const TONE_BODY_DURATION: float = 0.46
+const LOW_TONE_FREQUENCY: float = 440.0
+const HIGH_TONE_FREQUENCY: float = 880.0
+const BEEPS_VOLUME: float = -12.0
+## Only this near is searched for a cow's place on the road, so that it cannot be mistaken for
+## being on the other road where a track crosses itself.
+const PROGRESS_SEGMENTS_BEHIND: int = 4
+const PROGRESS_SEGMENTS_AHEAD: int = 5
+## A cow must be this far ahead, in metres, before two of them swap places.
+const PASSING_LEAD := 0.8
+## Further than this from its own road, a cow has taken the wrong one.
+const LOST_DISTANCE := 9.0
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
+		if _race_running:
+			rescue_players()
+		return
+	if (
+		(event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"))
+		and not SceneTransition.is_active()
+	):
+		get_viewport().set_input_as_handled()
+		if game_ui.is_results_active():
+			return_to_menu()
+		else:
+			game_ui.toggle_pause()
+
+func return_to_menu() -> void:
+	_race_running = false
+	_set_vehicles_enabled(false)
+	_stop_race_audio()
+	SceneTransition.request_main_menu_quit_focus()
+	SceneTransition.transition_to_menu()
+
+func restart_race() -> void:
+	_race_running = false
+	_set_vehicles_enabled(false)
+	_stop_race_audio()
+	SceneTransition.transition_to_restart(race_track.scene_file_path)
+
+func _stop_race_audio() -> void:
+	if _countdown_audio != null:
+		_countdown_audio.stop()
+	if _finish_audio != null:
+		_finish_audio.stop()
+
+	for node in get_tree().get_nodes_in_group("race_vehicles"):
+		if node is Vehicle:
+			node.stop_race_audio()
+
+	var weather_layer := race_track.get_node_or_null("WeatherLayer")
+	if weather_layer != null and weather_layer.has_method("stop_audio"):
+		weather_layer.stop_audio()
+
+func _ready() -> void:
+	if race_track.get_meta(&"menu_preview", false):
+		return
+
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+	if not waypoint_generator.is_ready:
+		await waypoint_generator.waypoints_ready
+
+	await get_tree().process_frame
+	cars = RaceGridSpawner.spawn(race_track, RaceSelection.selected_driver_id)
+	var camera_target: Vehicle = _find_camera_target()
+	get_node("../View").set("target", camera_target)
+	_mark_players()
+	tuning = TuningPanel.new()
+	add_child(tuning)
+	if RaceSelection.practice:
+		coach = PracticeCoach.new()
+		add_child(coach)
+
+	_road_map = RoadMap.new(race_track.get_node("GridMap"), _road_line())
+	_setup_race_states()
+	game_ui.setup(self, standings)
+	Touch.begin_race(self)
+	race_finished.connect(func(_standings: Array) -> void: Touch.end_race())
+	tree_exiting.connect(Touch.end_race)
+	_set_vehicles_enabled(false)
+
+	_blink_timer = Timer.new()
+	_blink_timer.wait_time = blink_interval
+	_blink_timer.timeout.connect(_toggle_orange)
+	add_child(_blink_timer)
+
+	_classification_light_timer = Timer.new()
+	_classification_light_timer.wait_time = 1.0
+	_classification_light_timer.timeout.connect(_toggle_red)
+	add_child(_classification_light_timer)
+	_setup_race_audio()
+
+	await _introduce_player()
+	await _play_countdown_tones()
+
+func _road_line() -> PackedVector3Array:
+	var line := PackedVector3Array()
+	for point in track_path.curve.get_baked_points():
+		line.append(track_path.global_transform * point)
+	return line
+
+func _find_camera_target() -> Vehicle:
+	var preferred_driver_id: String = RaceSelection.get_driver_for_player_slot(0)
+	if preferred_driver_id.is_empty():
+		preferred_driver_id = RaceSelection.selected_driver_id
+
+	var fallback: Vehicle
+	for child in cars.get_children():
+		var vehicle := child as Vehicle
+		if vehicle == null:
+			continue
+		if fallback == null:
+			fallback = vehicle
+		if vehicle.driver_id == preferred_driver_id:
+			return vehicle
+	return fallback
+
+func _process(delta: float) -> void:
+	if get_tree().paused or not _race_running:
+		return
+
+	race_elapsed += delta
+	for value in _states_by_car.values():
+		var state := value as CarRaceState
+		if not state.finished and not state.dnf:
+			state.current_time = race_elapsed
+			_update_state_progress(state)
+			_count_laps(state)
+			_look_out_for_strays(state, delta)
+
+	_keep_it_close()
+	_standings_accumulator += delta
+	if _standings_accumulator >= standings_update_interval:
+		_standings_accumulator = 0.0
+		_update_standings()
+
+	if _classification_active:
+		classification_time_remaining = maxf(0.0, classification_time_remaining - delta)
+		if classification_time_remaining <= 0.0:
+			_finalize_race()
+
+## Computer cows ease off when they get away from the best player.
+func _keep_it_close() -> void:
+	var best := -INF
+	for state in standings:
+		if state.vehicle is PlayerCar and not state.finished:
+			best = maxf(best, state.total_progress)
+	for state in standings:
+		var racer := state.vehicle as CpuCar
+		if racer != null:
+			racer.pace_share = 1.0 if best == -INF else lerpf(1.0, 0.72, smoothstep(3.0, 28.0, state.total_progress - best))
+
+## Laps come from the distance raced along the road, so that a short cut never counts
+## and a cow that flies past the line still gets its lap.
+func _count_laps(state: CarRaceState) -> void:
+	if state.total_progress < (state.laps_completed + 1) * _path_length:
+		return
+	var lap := state.laps_completed + 1
+	_on_track_lap_completed(state.car, lap)
+	if coach != null:
+		coach.finish_lap(state.last_lap_time)
+	if lap == state.target_laps:
+		_on_track_car_finished(state.car, lap)
+
+func _look_out_for_strays(state: CarRaceState, delta: float) -> void:
+	var vehicle := state.vehicle
+	var fallen := state.car.global_position.y < -4.0
+	vehicle.on_grass = vehicle.colliding and not _road_map.is_road(state.car.global_position)
+	if vehicle.on_grass:
+		state.grass_time += delta
+	elif vehicle.colliding:
+		state.grass_time = 0.0
+		state.last_road_index = state.waypoint_segment_index
+	# A computer racer gets help when it has not come any further along the track for a while.
+	# Measured round the loop, because the distance jumps when a lap is counted.
+	var gained := wrapf(state.track_progress - state.best_progress, -_path_length * 0.5, _path_length * 0.5)
+	if gained > 1.5 or not vehicle is CpuCar:
+		state.best_progress = state.track_progress
+		state.stranded_time = 0.0
+	else:
+		state.stranded_time += delta
+	state.lost_time = state.lost_time + delta if state.road_distance > LOST_DISTANCE else 0.0
+	if fallen or state.lost_time > 1.2 or state.stranded_time > 2.5 or state.grass_time > GRASS_PATIENCE:
+		_rescue(state)
+
+func _rescue(state: CarRaceState) -> void:
+	state.stranded_time = 0.0
+	state.lost_time = 0.0
+	# Back to where it left the road, so that flying across the grass gains nothing.
+	if state.grass_time > 0.0:
+		state.waypoint_segment_index = state.last_road_index
+	state.grass_time = 0.0
+	state.rescues += 1
+	var waypoints := waypoint_generator.waypoints
+	var waypoint := waypoints[maxi(state.waypoint_segment_index, 0)]
+	for step in 4:
+		var candidate := waypoints[posmod(state.waypoint_segment_index - step, waypoints.size())]
+		if _is_clear(candidate.center, state.car):
+			waypoint = candidate
+			break
+	state.vehicle.rescue(waypoint.center, waypoint.forward)
+	# Start counting again from here, or a cow put back a long way looks stuck until it has caught up.
+	_update_state_progress(state)
+	state.best_progress = state.track_progress
+	if state.vehicle is CpuCar:
+		state.vehicle.resume_from(waypoints.find(waypoint))
+
+func _is_clear(spot: Vector3, ignored: VehicleSphere) -> bool:
+	for state in standings:
+		if state.car != ignored and state.car.global_position.distance_to(spot) < 2.5:
+			return false
+	return true
+
+func rescue_players() -> void:
+	if not _race_running:
+		return
+	for state in standings:
+		if state.vehicle is PlayerCar and not state.finished:
+			_rescue(state)
+
+## Marks the cows that people drive, for the whole race.
+func _mark_players() -> void:
+	var several := RaceSelection.get_human_driver_ids().size() > 1
+	for node in cars.get_children():
+		var player := node as PlayerCar
+		if player != null:
+			player.mark_as_player("P%d" % (player.player_slot + 1) if several else "YOU")
+			player.set_start_highlight(true)
+
+func _end_start_highlight() -> void:
+	for node in cars.get_children():
+		if node is PlayerCar:
+			node.set_start_highlight(false)
+
+## Holds the camera close to a lone player's cow, so that they know which one to watch.
+func _introduce_player() -> void:
+	var view := get_node("../View")
+	var player := view.target as PlayerCar
+	if player == null or RaceSelection.get_human_driver_ids().size() != 1:
+		return
+	view.show_close_up()
+	await get_tree().create_timer(0.7).timeout
+	var waited := 0.0
+	# Pressing power skips the wait.
+	while waited < CLOSE_UP_SECONDS and player.get_control_input().y < 0.5:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	view.pull_back()
+	await get_tree().create_timer(0.6).timeout
+
+func _setup_race_states() -> void:
+	_states_by_car.clear()
+	standings.clear()
+	var target_laps := int(race_track.get("target_laps"))
+	_path_length = track_path.curve.get_baked_length()
+	# On a long track the cows are further apart, so the last ones get longer to come in.
+	classification_window = maxf(classification_window, _path_length / 30.0)
+
+	for child in cars.get_children():
+		if child is Vehicle:
+			var state := CarRaceState.new(child as Vehicle, target_laps)
+			_states_by_car[state.car] = state
+			standings.append(state)
+
+	if not standings.is_empty():
+		# Distance is counted from the finish line, the same place as the laps.
+		var line := race_track.find_child("Finish", true, false).get_child(0) as Node3D
+		_start_offset = track_path.curve.get_closest_offset(track_path.to_local(line.global_position))
+		for state in standings:
+			_update_state_progress(state, true)
+	_update_standings(true)
+
+func _start_race() -> void:
+	_end_start_highlight()
+	race_elapsed = 0.0
+	classification_time_remaining = 0.0
+	_classification_active = false
+	_race_running = true
+	_standings_accumulator = 0.0
+
+	for state in standings:
+		state.current_time = 0.0
+		_update_state_progress(state)
+
+	_update_standings(true)
+	_set_vehicles_enabled(true)
+	race_started.emit()
+	if Debug.DEBUG_VERBOSE:
+		print("Race started!")
+
+func _on_track_lap_completed(car: VehicleSphere, lap_number: int) -> void:
+	if not _race_running or not _states_by_car.has(car):
+		return
+
+	var state := _states_by_car[car] as CarRaceState
+	state.record_lap(lap_number, race_elapsed)
+	_update_state_progress(state)
+	car.lap_completed(lap_number, state.last_lap_time, race_elapsed)
+	_update_standings(true)
+
+func _on_track_car_finished(car: VehicleSphere, lap_number: int) -> void:
+	if not _race_running or not _states_by_car.has(car):
+		return
+
+	var state := _states_by_car[car] as CarRaceState
+	if state.finished:
+		return
+	if lap_number != state.target_laps:
+		push_error("Rejected finish for %s: lap %d does not match target %d." % [
+			state.vehicle.driver_name,
+			lap_number,
+			state.target_laps,
+		])
+		return
+
+	state.record_finish(race_elapsed)
+	_update_state_progress(state)
+	state.vehicle.begin_finish_coast(post_finish_coast_distance)
+	_finish_audio.play()
+	car.race_completed(lap_number, race_elapsed)
+	car_finished.emit(state)
+
+	if _winner == null:
+		_winner = state
+		state.winner = true
+		_classification_active = true
+		classification_time_remaining = classification_window
+		classification_started.emit(classification_window)
+		_start_classification_light()
+		if Debug.DEBUG_VERBOSE:
+			print("Winner: %s. Classification closes in %.0f seconds." % [
+				state.vehicle.driver_name,
+				classification_window,
+			])
+
+	_update_standings(true)
+	if _all_cars_finished():
+		_finalize_race()
+
+func _update_state_progress(state: CarRaceState, full_search: bool = false) -> void:
+	if _path_length <= 0.0 or waypoint_generator.waypoints.is_empty():
+		return
+
+	var waypoints := waypoint_generator.waypoints
+	var waypoint_count := waypoints.size()
+	var first_offset := 0
+	var last_offset := waypoint_count - 1
+	if not full_search and state.waypoint_segment_index >= 0:
+		first_offset = -PROGRESS_SEGMENTS_BEHIND
+		last_offset = PROGRESS_SEGMENTS_AHEAD
+
+	var car_position := state.car.global_position
+	var best_segment_index := 0
+	var best_segment_weight := 0.0
+	var best_distance_squared := INF
+
+	for offset in range(first_offset, last_offset + 1):
+		var segment_index := offset
+		if not full_search and state.waypoint_segment_index >= 0:
+			segment_index = posmod(state.waypoint_segment_index + offset, waypoint_count)
+		var next_index := (segment_index + 1) % waypoint_count
+		var segment_start: Vector3 = waypoints[segment_index].center
+		var segment_end: Vector3 = waypoints[next_index].center
+		var segment := segment_end - segment_start
+		var segment_length_squared := segment.length_squared()
+		var segment_weight := 0.0
+		if segment_length_squared > 0.0001:
+			segment_weight = clampf(
+				(car_position - segment_start).dot(segment) / segment_length_squared,
+				0.0,
+				1.0
+			)
+		var closest_position := segment_start + segment * segment_weight
+		var distance_squared := car_position.distance_squared_to(closest_position)
+		if distance_squared < best_distance_squared:
+			best_distance_squared = distance_squared
+			best_segment_index = segment_index
+			best_segment_weight = segment_weight
+
+	state.waypoint_segment_index = best_segment_index
+	var next_index := (best_segment_index + 1) % waypoint_count
+	var segment_start_distance: float = waypoints[best_segment_index].distance
+	var segment_end_distance: float = (
+		_path_length
+		if next_index == 0
+		else waypoints[next_index].distance
+	)
+	var curve_offset := lerpf(
+		segment_start_distance,
+		segment_end_distance,
+		best_segment_weight
+	)
+	state.road_distance = sqrt(best_distance_squared)
+	# The whole distance raced, added up step by step, so that nothing jumps at the line.
+	# A cow still behind the line on the grid starts just below nought.
+	var progress := fposmod(curve_offset - _start_offset, _path_length)
+	state.total_progress += wrapf(progress - state.track_progress, -_path_length * 0.5, _path_length * 0.5)
+	state.track_progress = progress
+
+func _update_standings(force_emit: bool = false) -> void:
+	# Start from the last order and swap neighbours only when one is clearly past the other,
+	# or two cows side by side would trade places many times a second.
+	for round in standings.size():
+		for index in range(standings.size() - 1, 0, -1):
+			if _is_state_ahead(standings[index], standings[index - 1]):
+				var passer := standings[index]
+				standings[index] = standings[index - 1]
+				standings[index - 1] = passer
+	for index in standings.size():
+		standings[index].rank = index + 1
+		standings[index].vehicle.set_place(index + 1)
+
+	if force_emit or _race_running:
+		standings_updated.emit(standings.duplicate())
+
+func _is_state_ahead(a: CarRaceState, b: CarRaceState) -> bool:
+	if a.finished and b.finished:
+		return a.finish_time < b.finish_time
+	if a.finished != b.finished:
+		return a.finished
+	if a.dnf != b.dnf:
+		return not a.dnf
+	return a.total_progress > b.total_progress + (PASSING_LEAD if _race_running else 0.0)
+
+func _all_cars_finished() -> bool:
+	for state in standings:
+		if not state.finished:
+			return false
+	return true
+
+func _finalize_race() -> void:
+	if not _race_running:
+		return
+
+	_race_running = false
+	_classification_active = false
+	classification_time_remaining = 0.0
+	_classification_light_timer.stop()
+	traffic_light.show_off()
+
+	for state in standings:
+		if not state.finished:
+			state.mark_dnf(race_elapsed)
+		state.vehicle.set_driving_enabled(false)
+
+	_update_standings(true)
+	race_finished.emit(standings.duplicate())
+
+func _setup_race_audio() -> void:
+	_low_tone = _create_tone_stream(LOW_TONE_FREQUENCY)
+	_high_tone = _create_tone_stream(HIGH_TONE_FREQUENCY)
+
+	_countdown_audio = AudioStreamPlayer.new()
+	_countdown_audio.name = "CountdownAudio"
+	add_child(_countdown_audio)
+
+	_finish_audio = AudioStreamPlayer.new()
+	_finish_audio.name = "FinishAudio"
+	_finish_audio.stream = _high_tone
+	_finish_audio.max_polyphony = DriverRoster.DRIVER_IDS.size()
+	_countdown_audio.volume_db = BEEPS_VOLUME
+	_finish_audio.volume_db = BEEPS_VOLUME
+
+	add_child(_finish_audio)
+
+func _play_countdown_tones() -> void:
+	_blink_timer.stop()
+	traffic_light.show_off()
+
+	_countdown_audio.stream = _low_tone
+	_countdown_audio.play()
+	traffic_light.set_orange_enabled(true)
+	await get_tree().create_timer(0.5).timeout
+	traffic_light.show_off()
+	await get_tree().create_timer(0.5).timeout
+
+	_countdown_audio.play()
+	traffic_light.set_orange_enabled(true)
+	await get_tree().create_timer(0.5).timeout
+	traffic_light.show_off()
+	await get_tree().create_timer(0.5).timeout
+
+	_countdown_audio.stream = _high_tone
+	_countdown_audio.play()
+	traffic_light.show_start()
+	_start_race()
+	await _countdown_audio.finished
+
+func _create_tone_stream(frequency: float) -> AudioStreamWAV:
+	var sample_count := int(TONE_SAMPLE_RATE * TONE_DURATION)
+	var data := PackedByteArray()
+	data.resize(sample_count * 2)
+
+	for sample_index in sample_count:
+		var time := float(sample_index) / TONE_SAMPLE_RATE
+		var sample := _tone_sample(time, frequency)
+		sample += _tone_sample(time - 0.17, frequency) * 0.16
+		sample += _tone_sample(time - 0.34, frequency) * 0.09
+		sample += _tone_sample(time - 0.52, frequency) * 0.05
+		data.encode_s16(sample_index * 2, int(clampf(sample, -1.0, 1.0) * 32767.0))
+
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = TONE_SAMPLE_RATE
+	stream.stereo = false
+	stream.data = data
+	return stream
+
+func _tone_sample(time: float, frequency: float) -> float:
+	if time < 0.0 or time >= TONE_BODY_DURATION:
+		return 0.0
+
+	var attack := minf(time / 0.018, 1.0)
+	var release := minf((TONE_BODY_DURATION - time) / 0.16, 1.0)
+	var envelope := attack * release
+	var fundamental := sin(TAU * frequency * time)
+	var soft_harmonic := sin(TAU * frequency * 2.0 * time) * 0.12
+	return (fundamental + soft_harmonic) * envelope * 0.28
+
+func _start_classification_light() -> void:
+	_red_enabled = true
+	traffic_light.set_red_enabled(true)
+	_classification_light_timer.start()
+
+func _toggle_red() -> void:
+	_red_enabled = not _red_enabled
+	traffic_light.set_red_enabled(_red_enabled)
+
+func _toggle_orange() -> void:
+	_orange_enabled = not _orange_enabled
+	traffic_light.set_orange_enabled(_orange_enabled)
+
+func _set_vehicles_enabled(enabled: bool) -> void:
+	for node in get_tree().get_nodes_in_group("race_vehicles"):
+		if node is Vehicle:
+			node.set_driving_enabled(enabled)

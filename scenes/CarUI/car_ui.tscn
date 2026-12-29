@@ -1,0 +1,140 @@
+[gd_scene format=3 uid="uid://d2jtmsipqxjfw"]
+
+[ext_resource type="Theme" uid="uid://d3u1s5kqiqbvs" path="res://fonts/car_ui_theme.tres" id="1_m6128"]
+[ext_resource type="Script" uid="uid://c4d42dklvnuhb" path="res://scenes/CarUI/car_ui.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://hrrr76pejbwi" path="res://sprites/laps-loop.svg" id="2_laps"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.023529412, 0.03137255, 0.043137256, 0.29411766)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.18)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_live_badge"]
+bg_color = Color(0.2520276, 0.25202766, 0.25202763, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[node name="CarUI" type="PanelContainer" unique_id=130035257]
+custom_minimum_size = Vector2(140, 84.2)
+offset_right = 140.0
+offset_bottom = 84.2
+mouse_filter = 2
+theme = ExtResource("1_m6128")
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+script = ExtResource("1_script")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=793824021]
+layout_mode = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="HBox" type="HBoxContainer" parent="Margin" unique_id=1375329511]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Accent" type="ColorRect" parent="Margin/HBox" unique_id=1691845348]
+custom_minimum_size = Vector2(6, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(1, 0, 0, 1)
+
+[node name="Portrait" type="TextureRect" parent="Margin/HBox" unique_id=916920201]
+custom_minimum_size = Vector2(42, 66)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Info" type="VBoxContainer" parent="Margin/HBox" unique_id=1538798242]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Header" type="HBoxContainer" parent="Margin/HBox/Info" unique_id=168976189]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="RankLabel" type="Label" parent="Margin/HBox/Info/Header" unique_id=1238170641]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "1."
+
+[node name="NameLabel" type="Label" parent="Margin/HBox/Info/Header" unique_id=1760411691]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+text = "Daisy"
+clip_text = true
+
+[node name="TimeLabel" type="Label" parent="Margin/HBox/Info" unique_id=1650886009]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.25, 1)
+theme_override_font_sizes/font_size = 16
+text = "00:00.00"
+
+[node name="StatusRow" type="HBoxContainer" parent="Margin/HBox/Info" unique_id=288541908]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="StatusBadge" type="Panel" parent="Margin/HBox/Info/StatusRow" unique_id=193858276]
+custom_minimum_size = Vector2(23, 23)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_live_badge")
+
+[node name="StatusIcon" type="TextureRect" parent="Margin/HBox/Info/StatusRow/StatusBadge" unique_id=257971466]
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatusLabel" type="Label" parent="Margin/HBox/Info/StatusRow" unique_id=1042652889]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.85, 0.92, 1)
+theme_override_font_sizes/font_size = 10
+text = "Lap 0"
+clip_text = true
+
+[node name="BestRow" type="HBoxContainer" parent="Margin/HBox/Info" unique_id=1506816873]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="Margin/HBox/Info/BestRow" unique_id=1414224716]
+visible = false
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_laps")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BestLabel" type="Label" parent="Margin/HBox/Info/BestRow" unique_id=1228088385]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.67, 0.76, 1)
+theme_override_font_sizes/font_size = 10
+text = "Best: --"
+vertical_alignment = 1

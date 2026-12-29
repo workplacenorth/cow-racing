@@ -1,0 +1,308 @@
+[gd_scene format=3 uid="uid://ca6fwu6qha84s"]
+
+[ext_resource type="PackedScene" uid="uid://d2jtmsipqxjfw" path="res://scenes/CarUI/car_ui.tscn" id="1_card"]
+[ext_resource type="Script" uid="uid://b30dxfdc8mqso" path="res://scripts/game_ui.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://byqqbebrbr4l2" path="res://splash-screen.png" id="3_background"]
+[ext_resource type="Texture2D" uid="uid://8hvw7i8q3me7" path="res://sprites/race_again.svg" id="4_race_again"]
+[ext_resource type="Texture2D" uid="uid://dedl7wmrll5l3" path="res://sprites/arrow-left.svg" id="5_back"]
+[ext_resource type="Texture2D" uid="uid://bmxogxe77h62e" path="res://sprites/results-finish-flag.svg" id="6_resume"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_countdown_background"]
+bg_color = Color(0.025, 0.03, 0.045, 0.82)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_countdown_fill"]
+bg_color = Color(0.89, 0.08, 0.13, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_panel"]
+bg_color = Color(0.14509805, 0.20784314, 0.29803923, 1)
+border_color = Color(1, 0.85, 0.42, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="GameUI" type="Control" unique_id=533114360]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_script")
+
+[node name="ResultBackground" type="TextureRect" parent="." unique_id=281676033]
+visible = false
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ResultShade" type="ColorRect" parent="." unique_id=926739123]
+visible = false
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.3)
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1776372845]
+layout_mode = 0
+offset_right = 161.0
+offset_bottom = 400.0
+mouse_filter = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=759033292]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="CarUI" parent="MarginContainer/VBoxContainer" unique_id=590584 instance=ExtResource("1_card")]
+visible = false
+layout_mode = 2
+
+[node name="CarUI2" parent="MarginContainer/VBoxContainer" unique_id=96235023 instance=ExtResource("1_card")]
+visible = false
+layout_mode = 2
+
+[node name="CarUI3" parent="MarginContainer/VBoxContainer" unique_id=710486514 instance=ExtResource("1_card")]
+visible = false
+layout_mode = 2
+
+[node name="CarUI4" parent="MarginContainer/VBoxContainer" unique_id=1609130544 instance=ExtResource("1_card")]
+visible = false
+layout_mode = 2
+
+[node name="CarUI5" parent="MarginContainer/VBoxContainer" unique_id=1425678715 instance=ExtResource("1_card")]
+visible = false
+layout_mode = 2
+
+[node name="CarUI6" parent="MarginContainer/VBoxContainer" unique_id=31987395 instance=ExtResource("1_card")]
+visible = false
+layout_mode = 2
+
+[node name="ClassificationCountdown" type="Control" parent="." unique_id=7164351]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -157.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 70.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="ClassificationCountdown" unique_id=1193679202]
+layout_mode = 0
+offset_right = 153.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 36
+text = "15"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Timer" type="ProgressBar" parent="ClassificationCountdown" unique_id=55047216]
+layout_mode = 0
+offset_left = 38.5
+offset_top = 49.0
+offset_right = 114.5
+offset_bottom = 61.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_countdown_background")
+theme_override_styles/fill = SubResource("StyleBoxFlat_countdown_fill")
+value = 100.0
+show_percentage = false
+
+[node name="PauseOverlay" type="Control" parent="." unique_id=1358150465]
+process_mode = 3
+visible = false
+z_index = 20
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Shade" type="ColorRect" parent="PauseOverlay" unique_id=1358150466]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+color = Color(0, 0, 0, 0.55)
+
+[node name="Panel" type="Panel" parent="PauseOverlay" unique_id=1358150467]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -128.0
+offset_top = -56.0
+offset_right = 128.0
+offset_bottom = 56.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pause_panel")
+
+[node name="Back" type="Button" parent="PauseOverlay/Panel" unique_id=1358150468]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 20.0
+offset_right = 94.0
+offset_bottom = 88.0
+focus_neighbor_left = NodePath("../Restart")
+focus_neighbor_right = NodePath("../Resume")
+theme_type_variation = &"CompactButton"
+
+[node name="Icon" type="TextureRect" parent="PauseOverlay/Panel/Back" unique_id=1358150469]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5_back")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Restart" type="Button" parent="PauseOverlay/Panel" unique_id=1358150470]
+layout_mode = 0
+offset_left = 162.0
+offset_top = 20.0
+offset_right = 230.0
+offset_bottom = 88.0
+focus_neighbor_left = NodePath("../Resume")
+focus_neighbor_right = NodePath("../Back")
+theme_type_variation = &"CompactButton"
+
+[node name="Icon" type="TextureRect" parent="PauseOverlay/Panel/Restart" unique_id=1358150471]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_race_again")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Resume" type="Button" parent="PauseOverlay/Panel" unique_id=1358150472]
+layout_mode = 0
+offset_left = 94.0
+offset_top = 20.0
+offset_right = 162.0
+offset_bottom = 88.0
+focus_neighbor_left = NodePath("../Back")
+focus_neighbor_right = NodePath("../Restart")
+theme_type_variation = &"CompactButton"
+
+[node name="Icon" type="TextureRect" parent="PauseOverlay/Panel/Resume" unique_id=1358150473]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("6_resume")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RaceAgain" type="Button" parent="." unique_id=1358150464]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -77.0
+offset_top = -75.0
+offset_right = -25.0
+offset_bottom = -23.0
+grow_horizontal = 0
+grow_vertical = 0
+pivot_offset = Vector2(34, 34)
+theme_type_variation = &"ResultAction"
+
+[node name="Shade" type="ColorRect" parent="RaceAgain" unique_id=661387778]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Icon" type="TextureRect" parent="RaceAgain/Shade" unique_id=1246725102]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -21.0
+offset_top = -21.0
+offset_right = 21.0
+offset_bottom = 21.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_race_again")
+expand_mode = 1
+stretch_mode = 5

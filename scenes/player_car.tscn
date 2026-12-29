@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://82tw144cyqlb"]
+
+[ext_resource type="PackedScene" uid="uid://badoy1c127yhf" path="res://scenes/vehicle.tscn" id="1_vehicle"]
+[ext_resource type="Script" uid="uid://cm6avi3sxa8au" path="res://scripts/player_car.gd" id="2_player"]
+
+[node name="PlayerCar" unique_id=983648407 instance=ExtResource("1_vehicle")]
+script = ExtResource("2_player")
